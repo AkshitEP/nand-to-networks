@@ -1,0 +1,103 @@
+// Memory.jack - Memory management for the Jack OS
+// Provides peek, poke, alloc, and deAlloc functions
+// Uses a first-fit heap allocation algorithm
+
+class Memory {
+    static Array ram;       // Direct RAM access
+    static Array heap;      // Heap segment
+    static int freeList;    // Head of free list
+    
+    /** Initializes the Memory module.
+     *  Heap starts at 2048 and ends at 16383 (14K).
+     */
+    function void init() {
+        let ram = 0;
+        let heap = 2048;
+        let freeList = 2048;
+        
+        // Initialize free list with single block
+        // Block format: [size, next, ...data...]
+        let heap[0] = 14336;  // Size: 16384 - 2048
+        let heap[1] = 0;      // Next: null (end of list)
+        
+        return;
+    }
+    
+    /** Returns the value of RAM[address]. */
+    function int peek(int address) {
+        return ram[address];
+    }
+    
+    /** Sets RAM[address] to value. */
+    function void poke(int address, int value) {
+        let ram[address] = value;
+        return;
+    }
+    
+    /** Allocates a block of 'size' words from the heap.
+     *  Returns the address of the allocated block.
+     *  Uses first-fit allocation strategy.
+     */
+    function int alloc(int size) {
+        var int block, prevBlock, blockSize, allocSize;
+        
+        let allocSize = size + 1;  // +1 for size header
+        let block = freeList;
+        let prevBlock = 0;
+        
+        // Find first block that fits
+        while (~(block = 0)) {
+            let blockSize = ram[block];
+            
+            if (~(blockSize < allocSize)) {
+                // Found a suitable block
+                if (blockSize > (allocSize + 2)) {
+                    // Split the block
+                    // New free block starts after allocated portion
+                    let ram[block + allocSize] = blockSize - allocSize;
+                    let ram[block + allocSize + 1] = ram[block + 1];
+                    
+                    // Update pointers
+                    if (prevBlock = 0) {
+                        let freeList = block + allocSize;
+                    } else {
+                        let ram[prevBlock + 1] = block + allocSize;
+                    }
+                    
+                    // Set size of allocated block
+                    let ram[block] = allocSize;
+                } else {
+                    // Use entire block
+                    if (prevBlock = 0) {
+                        let freeList = ram[block + 1];
+                    } else {
+                        let ram[prevBlock + 1] = ram[block + 1];
+                    }
+                }
+                
+                // Return pointer to data (after size header)
+                return block + 1;
+            }
+            
+            let prevBlock = block;
+            let block = ram[block + 1];
+        }
+        
+        // No suitable block found
+        return 0;
+    }
+    
+    /** Deallocates the given block, returning it to the free list. */
+    function void deAlloc(Array o) {
+        var int block;
+        
+        // Get actual block start (before size header)
+        let block = o - 1;
+        
+        // Add to front of free list
+        let ram[block + 1] = freeList;
+        let freeList = block;
+        
+        return;
+    }
+}

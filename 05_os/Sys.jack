@@ -1,0 +1,55 @@
+// Sys.jack - System utilities for the Jack OS
+// Provides initialization, halt, wait, and error handling
+
+class Sys {
+    /** Performs all OS initializations and calls Main.main. */
+    function void init() {
+        // Initialize all OS modules in correct order
+        do Memory.init();
+        do Math.init();
+        do Screen.init();
+        do Output.init();
+        do Keyboard.init();
+        
+        // Call the main program
+        do Main.main();
+        
+        // Halt when main returns
+        do Sys.halt();
+        return;
+    }
+    
+    /** Halts execution (infinite loop). */
+    function void halt() {
+        while (true) {
+            // Infinite loop
+        }
+        return;
+    }
+    
+    /** Waits approximately duration milliseconds.
+     *  Timing is approximate and depends on CPU speed.
+     */
+    function void wait(int duration) {
+        var int i, j;
+        
+        let i = 0;
+        while (i < duration) {
+            let j = 0;
+            while (j < 100) {
+                let j = j + 1;
+            }
+            let i = i + 1;
+        }
+        
+        return;
+    }
+    
+    /** Displays the error code and halts. */
+    function void error(int errorCode) {
+        do Output.printString("ERR");
+        do Output.printInt(errorCode);
+        do Sys.halt();
+        return;
+    }
+}

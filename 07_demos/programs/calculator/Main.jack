@@ -1,0 +1,58 @@
+// Calculator Demo - Main.jack
+// A simple calculator that demonstrates arithmetic operations
+
+class Main {
+    function void main() {
+        var int a, b, result;
+        var String input;
+        
+        do Output.printString("Simple Calculator");
+        do Output.println();
+        do Output.printString("================");
+        do Output.println();
+        
+        // Demo calculations
+        let a = 42;
+        let b = 17;
+        
+        do Output.printString("a = ");
+        do Output.printInt(a);
+        do Output.println();
+        
+        do Output.printString("b = ");
+        do Output.printInt(b);
+        do Output.println();
+        
+        // Addition
+        let result = a + b;
+        do Output.printString("a + b = ");
+        do Output.printInt(result);
+        do Output.println();
+        
+        // Subtraction
+        let result = a - b;
+        do Output.printString("a - b = ");
+        do Output.printInt(result);
+        do Output.println();
+        
+        // Multiplication
+        let result = Math.multiply(a, b);
+        do Output.printString("a * b = ");
+        do Output.printInt(result);
+        do Output.println();
+        
+        // Division
+        let result = Math.divide(a, b);
+        do Output.printString("a / b = ");
+        do Output.printInt(result);
+        do Output.println();
+        
+        // Square root
+        let result = Math.sqrt(a);
+        do Output.printString("sqrt(a) = ");
+        do Output.printInt(result);
+        do Output.println();
+        
+        return;
+    }
+}

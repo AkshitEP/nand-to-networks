@@ -1,0 +1,12 @@
+// Hello World Demo - Main.jack
+// A simple program that prints "HELLO WORLD" to the screen
+
+class Main {
+    function void main() {
+        do Output.printString("HELLO WORLD");
+        do Output.println();
+        do Output.printString("From Computer Built From Scratch!");
+        do Output.println();
+        return;
+    }
+}

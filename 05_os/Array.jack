@@ -1,0 +1,15 @@
+// Array.jack - Array handling for the Jack OS
+// Arrays are implemented as direct memory blocks
+
+class Array {
+    /** Creates a new array of the given size. */
+    function Array new(int size) {
+        return Memory.alloc(size);
+    }
+    
+    /** Disposes this array. */
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
+}

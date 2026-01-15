@@ -1,0 +1,172 @@
+// String.jack - String handling for the Jack OS
+// Strings are implemented as character arrays with length tracking
+
+class String {
+    field Array chars;    // Character storage
+    field int length;     // Current string length
+    field int maxLength;  // Maximum capacity
+    
+    /** Creates a new empty string with maximum capacity maxLen. */
+    constructor String new(int maxLen) {
+        if (maxLen = 0) {
+            let maxLen = 1;
+        }
+        let chars = Array.new(maxLen);
+        let length = 0;
+        let maxLength = maxLen;
+        return this;
+    }
+    
+    /** Disposes this string. */
+    method void dispose() {
+        do chars.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+    
+    /** Returns the current length of this string. */
+    method int length() {
+        return length;
+    }
+    
+    /** Returns the character at index j. */
+    method char charAt(int j) {
+        return chars[j];
+    }
+    
+    /** Sets the character at index j to c. */
+    method void setCharAt(int j, char c) {
+        let chars[j] = c;
+        return;
+    }
+    
+    /** Appends character c to end of string and returns this. */
+    method String appendChar(char c) {
+        if (length < maxLength) {
+            let chars[length] = c;
+            let length = length + 1;
+        }
+        return this;
+    }
+    
+    /** Erases the last character from the string. */
+    method void eraseLastChar() {
+        if (length > 0) {
+            let length = length - 1;
+        }
+        return;
+    }
+    
+    /** Returns the integer value of this string.
+     *  Handles optional leading '-' for negative numbers.
+     */
+    method int intValue() {
+        var int i, value, digit;
+        var boolean negative;
+        
+        let value = 0;
+        let i = 0;
+        let negative = false;
+        
+        // Check for negative sign
+        if (length > 0) {
+            if (chars[0] = 45) {  // '-'
+                let negative = true;
+                let i = 1;
+            }
+        }
+        
+        // Parse digits
+        while (i < length) {
+            let digit = chars[i] - 48;  // '0' = 48
+            if ((digit > -1) & (digit < 10)) {
+                let value = (value * 10) + digit;
+            }
+            let i = i + 1;
+        }
+        
+        if (negative) {
+            return -value;
+        }
+        return value;
+    }
+    
+    /** Sets this string to the decimal representation of val. */
+    method void setInt(int val) {
+        var int absVal, digit, i;
+        var Array temp;
+        
+        let length = 0;
+        
+        // Handle negative
+        if (val < 0) {
+            do appendChar(45);  // '-'
+            let absVal = -val;
+        } else {
+            let absVal = val;
+        }
+        
+        // Handle zero
+        if (absVal = 0) {
+            do appendChar(48);  // '0'
+            return;
+        }
+        
+        // Convert to digits (reverse order)
+        let temp = Array.new(6);  // Max 5 digits + sign
+        let i = 0;
+        
+        while (absVal > 0) {
+            let digit = absVal - ((absVal / 10) * 10);  // Modulo
+            let temp[i] = digit + 48;
+            let absVal = absVal / 10;
+            let i = i + 1;
+        }
+        
+        // Reverse the digits
+        while (i > 0) {
+            let i = i - 1;
+            do appendChar(temp[i]);
+        }
+        
+        do temp.dispose();
+        return;
+    }
+    
+    /** Returns a new String containing the concatenation. */
+    function String concat(String s1, String s2) {
+        var String result;
+        var int i;
+        
+        let result = String.new(s1.length() + s2.length());
+        
+        let i = 0;
+        while (i < s1.length()) {
+            do result.appendChar(s1.charAt(i));
+            let i = i + 1;
+        }
+        
+        let i = 0;
+        while (i < s2.length()) {
+            do result.appendChar(s2.charAt(i));
+            let i = i + 1;
+        }
+        
+        return result;
+    }
+    
+    /** Returns the ASCII value of the newline character. */
+    function char newLine() {
+        return 128;
+    }
+    
+    /** Returns the ASCII value of the backspace character. */
+    function char backSpace() {
+        return 129;
+    }
+    
+    /** Returns the ASCII value of the double quote character. */
+    function char doubleQuote() {
+        return 34;
+    }
+}

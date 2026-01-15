@@ -1,0 +1,129 @@
+// Math.jack - Mathematical operations for the Jack OS
+// Provides multiply, divide, sqrt, min, max, abs functions
+// All operations are implemented using only addition and bit manipulation
+
+class Math {
+    static Array twoToThe;  // Powers of 2 lookup table
+    
+    /** Initializes the Math library. */
+    function void init() {
+        var int i, power;
+        
+        let twoToThe = Array.new(16);
+        let power = 1;
+        let i = 0;
+        
+        while (i < 16) {
+            let twoToThe[i] = power;
+            let power = power + power;
+            let i = i + 1;
+        }
+        
+        return;
+    }
+    
+    /** Returns the absolute value of x. */
+    function int abs(int x) {
+        if (x < 0) {
+            return -x;
+        }
+        return x;
+    }
+    
+    /** Returns the product x * y using bit manipulation.
+     *  Uses the shift-and-add algorithm:
+     *  For each bit i in y: if bit i is 1, add x * 2^i to result
+     */
+    function int multiply(int x, int y) {
+        var int sum, shiftedX, i;
+        
+        let sum = 0;
+        let shiftedX = x;
+        let i = 0;
+        
+        while (i < 16) {
+            if (Math.bit(y, i)) {
+                let sum = sum + shiftedX;
+            }
+            let shiftedX = shiftedX + shiftedX;
+            let i = i + 1;
+        }
+        
+        return sum;
+    }
+    
+    /** Returns true if the i-th bit of x is 1, false otherwise. */
+    function boolean bit(int x, int i) {
+        return ~((x & twoToThe[i]) = 0);
+    }
+    
+    /** Returns x / y using binary search.
+     *  Uses the fact that x/y is in [0, x] for positive x, y.
+     */
+    function int divide(int x, int y) {
+        var int q, result;
+        var boolean neg;
+        
+        let neg = ((x < 0) = (y < 0));
+        let x = Math.abs(x);
+        let y = Math.abs(y);
+        
+        if (y > x) {
+            return 0;
+        }
+        
+        let q = Math.divide(x, y + y);
+        
+        if ((x - (2 * q * y)) < y) {
+            let result = q + q;
+        } else {
+            let result = q + q + 1;
+        }
+        
+        if (neg) {
+            return result;
+        }
+        return -result;
+    }
+    
+    /** Returns the integer square root of x using binary search. */
+    function int sqrt(int x) {
+        var int y, j, temp, tempSquared;
+        
+        let y = 0;
+        let j = 7;  // Start from bit 7 (sqrt of 16-bit max is ~256)
+        
+        while (~(j < 0)) {
+            let temp = y + twoToThe[j];
+            let tempSquared = temp * temp;
+            
+            if (~(tempSquared > x) & (tempSquared > 0)) {
+                let y = temp;
+            }
+            let j = j - 1;
+        }
+        
+        return y;
+    }
+    
+    /** Returns the minimum of x and y. */
+    function int min(int x, int y) {
+        if (x < y) {
+            return x;
+        }
+        return y;
+    }
+    
+    /** Returns the maximum of x and y. */
+    function int max(int x, int y) {
+        if (x > y) {
+            return x;
+        }
+        return y;
+    }
+    
+    /** Returns 2^n. */
+    function int twoToThe(int n) {
+        return twoToThe[n];
+    }
+}
